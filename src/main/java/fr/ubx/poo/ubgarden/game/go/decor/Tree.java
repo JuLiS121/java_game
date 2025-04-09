@@ -14,6 +14,10 @@ public class Tree extends Decor {
 
     @Override
     public boolean walkableBy(Gardener gardener) {
-        return gardener.canWalkOn(this);
+        boolean canWalk = gardener.canWalkOn(this);
+        System.out.println("Checking if Gardener can walk on Tree: " + canWalk); // Debug
+        return canWalk; // Le jardinier ne peut pas marcher sur un arbre
     }
+
+
 }

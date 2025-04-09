@@ -29,14 +29,15 @@ public abstract class Decor extends GameObject implements Walkable, Pickupable {
     }
 
     @Override
+
     public boolean walkableBy(Gardener gardener) {
         return gardener.canWalkOn(this);
     }
-
     @Override
     public void update(long now) {
         super.update(now);
         if (bonus != null) bonus.update(now);
     }
+
 
 }

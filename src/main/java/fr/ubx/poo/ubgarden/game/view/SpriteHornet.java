@@ -14,12 +14,12 @@ public class SpriteHornet extends Sprite{
 
     @Override
     public void updateImage() {
-        Hornet nestHornet = (Hornet) getGameObject();
-        Image image = getImage(nestHornet.getDirection());
+        Hornet Hornet = (Hornet) getGameObject();
+        Image image = getImage(Hornet.getDirection());
         setImage(image);
     }
 
     public Image getImage(Direction direction) {
-        return ImageResourceFactory.getInstance().getNestHornet(direction);
+        return ImageResourceFactory.getInstance().getHornet(direction);
     }
 }

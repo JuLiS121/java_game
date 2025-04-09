@@ -1,23 +1,30 @@
 package fr.ubx.poo.ubgarden.game;
 
+import fr.ubx.poo.ubgarden.game.go.GameObject;
 import fr.ubx.poo.ubgarden.game.go.bonus.*;
 import fr.ubx.poo.ubgarden.game.go.decor.*;
 import fr.ubx.poo.ubgarden.game.go.decor.ground.Grass;
+import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
+import fr.ubx.poo.ubgarden.game.go.personage.Hornet;
+import fr.ubx.poo.ubgarden.game.go.personage.Wasp;
 import fr.ubx.poo.ubgarden.game.launcher.MapEntity;
 import fr.ubx.poo.ubgarden.game.launcher.MapLevel;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 
 
 public class Level implements Map {
 
     private final int level;
     private final int width;
-
+    private boolean gameWon = false;
     private final int height;
 
     private final java.util.Map<Position, Decor> decors = new HashMap<>();
+    private final List<GameObject> characters = new ArrayList<>();
 
     public Level(Game game, int level, MapLevel entities) {
         this.level = level;
@@ -82,6 +89,15 @@ public class Level implements Map {
                         decors.put(position, grass);
                         break;
                     }
+                    case Hornet: {
+                        characters.add(new Hornet(game, position));
+                        break;
+                    }
+                    case Wasp: {
+                        characters.add(new Wasp(game, position));
+                        break;
+                    }
+
                     default:
                         throw new RuntimeException("EntityCode " + mapEntity.name() + " not processed");
                 }
@@ -112,5 +128,36 @@ public class Level implements Map {
         return true;
     }
 
+    public Hedgehog getHedgehog() {
+        for (GameObject object : characters) {
+            if (object instanceof Hedgehog) {
+                return (Hedgehog) object;
+            }
+        }
+        return null;
+    }
 
+    public boolean checkVictory(Gardener gardener) {
+        Hedgehog hedgehog = getHedgehog();
+        if (hedgehog != null && gardener.getPosition().equals(hedgehog.getPosition())) {
+            gameWon = true;
+            return true;  // Condition de victoire : le jardinier est sur le hérisson
+        }
+        return false;
+    }
+
+    public boolean isGameWon() {
+        return gameWon;
+    }
+
+    public boolean checkDefeat(Gardener gardener) {
+        for (GameObject object : characters) {
+            if ((object instanceof Hornet || object instanceof Wasp) && object.getPosition().equals(gardener.getPosition())) {
+                return true;  // Condition de défaite : jardinier est sur une guêpe ou un frelon
+            }
+        }
+        return false;
+    }
 }
+
+

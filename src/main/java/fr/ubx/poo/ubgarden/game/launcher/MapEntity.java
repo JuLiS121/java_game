@@ -8,6 +8,8 @@ public enum MapEntity {
     Grass('G'),
     Land('L'),
     Tree('T'),
+    Hornet('A'),
+    Wasp('W'),
 
     Gardener('P'),
     Hedgehog('H'),

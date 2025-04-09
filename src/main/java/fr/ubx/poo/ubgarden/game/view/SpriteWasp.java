@@ -14,12 +14,12 @@ public class SpriteWasp extends Sprite{
 
     @Override
     public void updateImage() {
-        Wasp nestWasp = (Wasp) getGameObject();
-        Image image = getImage(nestWasp.getDirection());
+        Wasp Wasp = (Wasp) getGameObject();
+        Image image = getImage(Wasp.getDirection());
         setImage(image);
     }
 
     public Image getImage(Direction direction) {
-        return ImageResourceFactory.getInstance().getNestWasp(direction);
+        return ImageResourceFactory.getInstance().getWasp(direction);
     }
 }

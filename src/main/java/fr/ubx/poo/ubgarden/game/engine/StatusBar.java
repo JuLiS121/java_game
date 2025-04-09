@@ -5,6 +5,7 @@
 package fr.ubx.poo.ubgarden.game.engine;
 
 import fr.ubx.poo.ubgarden.game.Game;
+import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
 import fr.ubx.poo.ubgarden.game.view.ImageResource;
 import fr.ubx.poo.ubgarden.game.view.ImageResourceFactory;
 import javafx.scene.Group;
@@ -76,9 +77,18 @@ public class StatusBar {
     }
 
     public void update(Game game) {
-        insecticideNumber.setText("?");
-        diseaseLevel.setText("x?");
-        energy.setText("?");
+        // Exemple d'accès au jardinier et à ses informations
+        Gardener gardener = game.getGardener();
+
+        // Mettre à jour l'énergie
+        energy.setText(String.valueOf(gardener.getEnergy()));
+
+        // Mettre à jour le niveau de maladie
+        diseaseLevel.setText("x" + gardener.getDiseaseLevel());
+
+        // Mettre à jour le nombre de bombes insecticides
+        insecticideNumber.setText(String.valueOf(gardener.getInsecticideCount()));
     }
+
 
 }
