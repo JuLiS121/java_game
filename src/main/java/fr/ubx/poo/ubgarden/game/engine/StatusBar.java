@@ -81,7 +81,7 @@ public class StatusBar {
         Gardener gardener = game.getGardener();
 
         // Mettre à jour l'énergie
-        energy.setText(String.valueOf(gardener.getEnergy()));
+        energy.setText(String.valueOf(gardener.getCurrentEnergy()));
 
         // Mettre à jour le niveau de maladie
         diseaseLevel.setText("x" + gardener.getDiseaseLevel());

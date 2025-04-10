@@ -21,6 +21,7 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     private boolean moveRequested = false;
     private int insecticideCount;
     private int diseaseLevel;
+    private int currentEnergy;
 
     public Gardener(Game game, Position position) {
 
@@ -28,13 +29,13 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         this.direction = Direction.DOWN;
         this.energy = game.configuration().gardenerEnergy();
         this.diseaseLevel = 0;
+        this.currentEnergy= energy;
     }
 
-    @Override
     public void pickUp(EnergyBoost energyBoost) {
-// TODO
-        System.out.println("I am taking the boost, I should do something ...");
-
+        int boost = 50;
+        currentEnergy = Math.min(energy, currentEnergy + boost);
+        energyBoost.remove();
     }
 
 
@@ -69,10 +70,11 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         Position nextPos = direction.nextPosition(getPosition());
         Decor next = game.world().getGrid().get(nextPos);
 
-        // Vérification si le jardinier peut marcher sur le décor
         if (next != null && next.walkableBy(this)) {
             setPosition(nextPos);
             next.pickUpBy(this);
+            // Consommation d'énergie
+            currentEnergy = Math.max(0, currentEnergy - 1);
             return nextPos;
         } else {
             System.out.println("Cannot move to: " + next);
@@ -83,8 +85,11 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
     public void update(long now) {
         if (moveRequested) {
-            if (canMove(direction)) {
-                move(direction);
+            currentEnergy = Math.max(0, currentEnergy - 1);
+            move(direction);
+        } else {
+            if (currentEnergy < energy) {
+                currentEnergy++;
             }
         }
         moveRequested = false;
@@ -130,5 +135,9 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     }
     public int getDiseaseLevel() {
         return diseaseLevel;
+    }
+
+    public int  getCurrentEnergy() {
+        return  currentEnergy;
     }
 }
