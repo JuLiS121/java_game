@@ -14,14 +14,6 @@ public class Grass extends Ground {
     }
 
     @Override
-    public void pickUpBy(Gardener gardener) {
-        Bonus bonus = getBonus();
-        if (bonus != null) {
-            bonus.pickUpBy(gardener);
-        }
-    }
-
-    @Override
     public int energyConsumptionWalk() {
         return 1;
     }

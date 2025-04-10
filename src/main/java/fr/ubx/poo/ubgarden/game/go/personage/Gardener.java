@@ -11,15 +11,20 @@ import fr.ubx.poo.ubgarden.game.go.GameObject;
 import fr.ubx.poo.ubgarden.game.go.Movable;
 import fr.ubx.poo.ubgarden.game.go.PickupVisitor;
 import fr.ubx.poo.ubgarden.game.go.WalkVisitor;
+import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
 import fr.ubx.poo.ubgarden.game.go.bonus.EnergyBoost;
+import fr.ubx.poo.ubgarden.game.go.bonus.Insecticide;
+import fr.ubx.poo.ubgarden.game.go.bonus.PoisonedApple;
 import fr.ubx.poo.ubgarden.game.go.decor.*;
 import fr.ubx.poo.ubgarden.game.go.decor.ground.Grass;
+import fr.ubx.poo.ubgarden.game.go.decor.ground.Ground;
 
 public class Gardener extends GameObject implements Movable, PickupVisitor, WalkVisitor {
     private final int energy;
     private Direction direction;
     private boolean moveRequested = false;
     private int insecticideCount;
+    private int carotsCount;
     private int diseaseLevel;
     private int currentEnergy;
 
@@ -28,21 +33,14 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         super(game, position);
         this.direction = Direction.DOWN;
         this.energy = game.configuration().gardenerEnergy();
-        this.diseaseLevel = 0;
+        this.diseaseLevel = 1;
         this.currentEnergy= energy;
+        this.carotsCount = 0;
     }
-
-    public void pickUp(EnergyBoost energyBoost) {
-        int boost = 50;
-        currentEnergy = Math.min(energy, currentEnergy + boost);
-        energyBoost.remove();
-    }
-
 
     public int getEnergy() {
         return this.energy;
     }
-
 
     public void requestMove(Direction direction) {
         if (direction != this.direction) {
@@ -70,11 +68,11 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         Position nextPos = direction.nextPosition(getPosition());
         Decor next = game.world().getGrid().get(nextPos);
 
-        if (next != null && next.walkableBy(this)) {
+        if (next != null && next.walkableBy(this) && canMove(direction)) {
             setPosition(nextPos);
             next.pickUpBy(this);
             // Consommation d'énergie
-            currentEnergy = Math.max(0, currentEnergy - 1);
+            currentEnergy = Math.max(0, currentEnergy - (next.energyConsumptionWalk() * getDiseaseLevel()));
             return nextPos;
         } else {
             System.out.println("Cannot move to: " + next);
@@ -85,17 +83,18 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
     public void update(long now) {
         if (moveRequested) {
-            currentEnergy = Math.max(0, currentEnergy - 1);
+            //currentEnergy = Math.max(0, currentEnergy - (getDiseaseLevel()));
             move(direction);
         } else {
             if (currentEnergy < energy) {
-                currentEnergy++;
+                //currentEnergy++;
             }
         }
         moveRequested = false;
     }
 
     public void hurt(int damage) {
+        currentEnergy -= damage;
     }
 
     public void hurt() {
@@ -137,7 +136,27 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return diseaseLevel;
     }
 
+    public void setDiseaseLevel(int diseaseLevel) {
+        this.diseaseLevel += diseaseLevel;
+    }
+
+    public void resetDiseaseLevel() {
+        diseaseLevel = 1;
+    }
+
     public int  getCurrentEnergy() {
         return  currentEnergy;
+    }
+
+    public void setCurrentEnergy(int energy){
+        currentEnergy=energy;
+    }
+
+    public int getCarotsCount(){
+        return carotsCount;
+    }
+
+    public void setCarotsCount(int carotsCount){
+        this.carotsCount += carotsCount;
     }
 }

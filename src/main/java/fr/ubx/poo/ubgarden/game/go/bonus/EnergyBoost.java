@@ -16,6 +16,9 @@ public class EnergyBoost extends Bonus {
 
     @Override
     public void pickUpBy(Gardener gardener) {
-        gardener.pickUp(this);
+        int boost = 50;
+        gardener.setCurrentEnergy(Math.min(gardener.getEnergy(),gardener.getCurrentEnergy() + boost));
+        gardener.resetDiseaseLevel();
+        remove();
     }
 }
