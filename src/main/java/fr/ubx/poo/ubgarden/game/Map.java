@@ -14,5 +14,11 @@ public interface Map {
 
     Collection<Decor> values();
 
-    boolean inside(Position nextPos);
+    default boolean inside(Position position) {
+        int x = position.x();
+        int y = position.y();
+        return x >= 5 && x < width() && y >= 5 && y < height();
+    }
+
+    void set(Position position, Decor decor);
 }

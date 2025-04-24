@@ -44,11 +44,19 @@ public class GameLauncher {
         Properties emptyConfig = new Properties();
         MapLevel mapLevel = new MapLevelDefaultStart();
         Position gardenerPosition = mapLevel.getGardenerPosition();
-        if (gardenerPosition == null)
+        Position hornetPosition = mapLevel.getHornetPosition();
+        Position waspPosition = mapLevel.getWaspPosition();
+
+
+        if (gardenerPosition == null )
             throw new RuntimeException("Gardener not found");
+        if (hornetPosition == null )
+            throw new RuntimeException("Hornet not found");
+        if (waspPosition == null )
+            throw new RuntimeException("Wasp not found");
         Configuration configuration = getConfiguration(emptyConfig);
         World world = new World(1);
-        Game game = new Game(world, configuration, gardenerPosition);
+        Game game = new Game(world, configuration, gardenerPosition,hornetPosition,waspPosition);
         Map level = new Level(game, 1, mapLevel);
         world.put(1, level);
         return game;

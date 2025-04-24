@@ -71,7 +71,12 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         if (next != null && next.walkableBy(this) && canMove(direction)) {
             setPosition(nextPos);
             next.pickUpBy(this);
-            // Consommation d'énergie
+
+            Bonus bonus = game.world().getBonus(nextPos);
+            if (bonus != null) {
+                bonus.pickUpBy(this);
+            }
+
             currentEnergy = Math.max(0, currentEnergy - (next.energyConsumptionWalk() * getDiseaseLevel()));
             return nextPos;
         } else {
@@ -81,11 +86,14 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     }
 
 
+
     public void update(long now) {
         if (moveRequested) {
             //currentEnergy = Math.max(0, currentEnergy - (getDiseaseLevel()));
             move(direction);
-        } else {
+            useInsecticide();
+        }
+        else {
             if (currentEnergy < energy) {
                 //currentEnergy++;
             }
@@ -95,6 +103,16 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
     public void hurt(int damage) {
         currentEnergy -= damage;
+
+        if (currentEnergy <= 0) {
+            currentEnergy = 0;
+            game.setGameOver(true);
+        }
+    }
+
+
+    public void setInsecticideCount(int count){
+        insecticideCount = Math.min(200, insecticideCount + count);
     }
 
     public void hurt() {
@@ -108,26 +126,8 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
     public void setPosition(Position position) {
         super.setPosition(position); // Mise à jour de la position
-        game.world().getGrid().get(position).pickUpBy(this); // Ramasse l'objet s'il y en a un
-        setModified(true); // Marque l'objet comme modifié
-    }
-    public boolean canWalkOn(Decor decor) {
-        if (decor instanceof Grass) {
-            return true;
-        } else if (decor instanceof Land) {
-            return true;
-        } else if (decor instanceof Tree) {
-            return false;
-        } else if (decor instanceof Flowers) {
-            return false;
-        } else if (decor instanceof Hedgehog) {
-            return false;
-        } else if (decor instanceof ClosedDoor) {
-            return false;
-        } else if (decor instanceof OpenedDoor) {
-            return true;
-        }
-        return false;
+        game.world().getGrid().get(position).pickUpBy(this);
+        setModified(true);
     }
     public int getInsecticideCount() {
         return insecticideCount;
@@ -135,6 +135,11 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     public int getDiseaseLevel() {
         return diseaseLevel;
     }
+
+    public void addInsecticide(int amount) {
+        this.insecticideCount = Math.min(this.insecticideCount + amount, 200);
+    }
+
 
     public void setDiseaseLevel(int diseaseLevel) {
         this.diseaseLevel += diseaseLevel;
@@ -156,7 +161,33 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return carotsCount;
     }
 
+
     public void setCarotsCount(int carotsCount){
         this.carotsCount += carotsCount;
     }
+
+
+    public void useInsecticide() {
+        if (getInsecticideCount() > 0) {
+            Position currentPosition = getPosition();
+
+            for (Wasp wasp : game.getWasps()) {
+                if (wasp.getPosition().equals(currentPosition)) {
+                    setInsecticideCount(-1);
+
+                    game.removeWasp(wasp);
+                    System.out.println("wasp drop!");
+
+                    break;
+                }
+            }
+        } else {
+            System.out.println("Aucun insecticide disponible !");
+        }
+    }
+
+
+
 }
+
+

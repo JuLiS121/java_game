@@ -7,8 +7,8 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
 public class SpriteHornet extends Sprite{
-    public SpriteHornet(Pane layer, Image image, GameObject gameObject) {
-        super(layer, image, gameObject);
+    public SpriteHornet(Pane layer, Hornet hornet) {
+        super(layer, null, hornet);
         updateImage();
     }
 

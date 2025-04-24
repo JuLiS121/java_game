@@ -6,6 +6,8 @@ package fr.ubx.poo.ubgarden.game.go;
 
 import fr.ubx.poo.ubgarden.game.Game;
 import fr.ubx.poo.ubgarden.game.Position;
+import fr.ubx.poo.ubgarden.game.go.decor.ground.Grass;
+import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
 
 /**
  * A GameObject is an entity in the grid, it may know its position
@@ -52,4 +54,16 @@ public abstract class GameObject {
     public void remove() {
         deleted = true;
     }
+
+    public void pickUpBy(Gardener gardener) {
+        if (this instanceof Grass) {
+            Grass grass = (Grass) this;
+            if (grass.getBonus() != null) {
+                grass.getBonus().pickUpBy(gardener);
+            }
+        }
+    }
+
 }
+
+

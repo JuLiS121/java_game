@@ -7,8 +7,9 @@ import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
 public class SpriteWasp extends Sprite{
-    public SpriteWasp(Pane layer, Image image, GameObject gameObject) {
-        super(layer, image, gameObject);
+    private  Wasp wasp;
+    public SpriteWasp(Pane layer,  Wasp wasp) {
+        super(layer, null, wasp);
         updateImage();
     }
 
@@ -18,8 +19,13 @@ public class SpriteWasp extends Sprite{
         Image image = getImage(Wasp.getDirection());
         setImage(image);
     }
+    public Wasp getWasp() {
+        return this.wasp;
+    }
 
     public Image getImage(Direction direction) {
         return ImageResourceFactory.getInstance().getWasp(direction);
     }
 }
+
+

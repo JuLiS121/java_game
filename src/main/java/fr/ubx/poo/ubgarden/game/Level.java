@@ -74,7 +74,7 @@ public class Level implements Map {
                         break;
                     }
                     case NestWasp: {
-                        decors.put(position, new NestWasp(position));
+                        decors.put(position, new NestWasp(game,position));
                         break;
                     }
                     case PoisonedApple: {
@@ -126,6 +126,11 @@ public class Level implements Map {
     @Override
     public boolean inside(Position position) {
         return true;
+    }
+
+    @Override
+    public void set(Position position, Decor decor) {
+
     }
 
     public Hedgehog getHedgehog() {

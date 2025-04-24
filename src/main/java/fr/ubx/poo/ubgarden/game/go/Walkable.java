@@ -1,7 +1,8 @@
 package fr.ubx.poo.ubgarden.game.go;
-
+import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
 
 import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
+import fr.ubx.poo.ubgarden.game.go.personage.Wasp;
 
 public interface Walkable {
 
@@ -12,6 +13,7 @@ public interface Walkable {
      * @return true if the gardener can walk on it, false otherwise
      */
     boolean walkableBy(Gardener gardener);
+    boolean walkableBy(Wasp wasp);
 
     /**
      * Returns the amount of energy consumed when walking over this object.

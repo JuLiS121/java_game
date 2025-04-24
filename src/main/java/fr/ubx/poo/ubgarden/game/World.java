@@ -1,8 +1,15 @@
 package fr.ubx.poo.ubgarden.game;
 
+import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
+
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Random;
+
 public class World {
     private final java.util.Map<Integer, Map> grids = new HashMap<>();
+    private final java.util.Map<Integer, List<Bonus>> levelBonuses = new HashMap<>();
     private int currentLevel = 1;
 
     public World(int levels) {
@@ -28,6 +35,34 @@ public class World {
 
     public void put(int level, Map grid) {
         this.grids.put(level, grid);
+        this.levelBonuses.put(level, new ArrayList<>());
+    }
+
+
+    public boolean isInside(Position position) {
+        Map grid = getGrid(position.level());
+        return grid != null && grid.inside(position);
+    }
+    public void addBonus(int level, Bonus bonus) {
+        if (!levelBonuses.containsKey(level)) {
+            levelBonuses.put(level, new ArrayList<>());
+        }
+        levelBonuses.get(level).add(bonus);
+    }
+    public List<Bonus> getBonuses(int level) {
+        return levelBonuses.getOrDefault(level, new ArrayList<>());
+    }
+    public Bonus getBonus(Position position) {
+        List<Bonus> bonuses = getBonuses(position.level());
+        for (Bonus bonus : bonuses) {
+            if (bonus.getPosition().equals(position)) {
+                return bonus;
+            }
+        }
+        return null;
     }
 
 }
+
+
+

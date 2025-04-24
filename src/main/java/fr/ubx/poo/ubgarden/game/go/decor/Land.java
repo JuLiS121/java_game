@@ -10,6 +10,11 @@ public class Land extends Decor{
     }
 
     @Override
+    public boolean hasObstacle() {
+        return false;
+    }
+
+    @Override
     public void pickUpBy(Gardener gardener) {
         Bonus bonus = getBonus();
         if (bonus != null) {

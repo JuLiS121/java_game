@@ -2,8 +2,7 @@ package fr.ubx.poo.ubgarden.game.launcher;
 
 import fr.ubx.poo.ubgarden.game.Position;
 
-import static fr.ubx.poo.ubgarden.game.launcher.MapEntity.Gardener;
-import static fr.ubx.poo.ubgarden.game.launcher.MapEntity.Grass;
+import static fr.ubx.poo.ubgarden.game.launcher.MapEntity.*;
 
 public class MapLevel {
 
@@ -13,6 +12,9 @@ public class MapLevel {
 
 
     private Position gardenerPosition = null;
+    private Position hornetPosition = null;
+    private Position waspPosition = null;
+
 
     public MapLevel(int width, int height) {
         this.width = width;
@@ -49,4 +51,27 @@ public class MapLevel {
         return gardenerPosition;
     }
 
+    public Position getHornetPosition() {
+
+        for (int i = 0; i < width; i++)
+            for (int j = 0; j < height; j++)
+                if (grid[j][i] == Hornet) {
+                    set(i, j, Grass);
+                    // Gardener can be only on level 1
+                    hornetPosition = new Position(1, i, j);
+                }
+        return hornetPosition;
+    }
+
+    public Position getWaspPosition() {
+
+        for (int i = 0; i < width; i++)
+            for (int j = 0; j < height; j++)
+                if (grid[j][i] == Wasp) {
+                    set(i, j, Grass);
+                    // Gardener can be only on level 1
+                    waspPosition = new Position(1, i, j);
+                }
+        return waspPosition;
+    }
 }
