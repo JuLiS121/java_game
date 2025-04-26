@@ -2,7 +2,10 @@ package fr.ubx.poo.ubgarden.game.launcher;
 
 import fr.ubx.poo.ubgarden.game.*;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.Properties;
 
 public class GameLauncher {
@@ -36,27 +39,64 @@ public class GameLauncher {
         return new Configuration(gardenerEnergy, energyBoost, energyRecoverDuration, diseaseDuration, waspMoveFrequency, hornetMoveFrequency);
     }
 
-    public Game load(File file) {
-        return null;
+    public Game load(File file) throws IOException {
+        FileReader fr = new FileReader(file);
+        BufferedReader br = new BufferedReader(fr);
+        String line = br.readLine();
+        StringBuilder propName = new StringBuilder();
+        StringBuilder prop = new StringBuilder();
+
+        Properties props = new Properties();
+        Properties props1 = new Properties();
+
+        while (line != null) {
+            int i = 0;
+            while(line.charAt(i) != ' ' && line.charAt(i) != '='){
+                propName.append(line.charAt(i));
+                i++;
+            }
+            while(line.charAt(i) == ' ' || line.charAt(i) == '=')i++;
+            while(line.charAt(i) != ' ' && line.charAt(i) != '=' && i < line.length() - 1){
+                prop.append(line.charAt(i));
+                i++;
+            }
+            prop.append(line.charAt(i));
+            if(!(propName.toString().equals("compression") || propName.toString().startsWith("level")))
+                props.setProperty(propName.toString(), prop.toString());
+            else{
+                props1.setProperty(propName.toString(), prop.toString());
+            }
+            line = br.readLine();
+            propName.setLength(0);
+            prop.setLength(0);
+        }
+
+        String fileCode = props1.getProperty("level1");
+        MapLevel mapLevel = new MapLevelStart(fileCode);
+        Position gardenerPosition = mapLevel.getGardenerPosition();
+
+        if (gardenerPosition == null )
+            throw new RuntimeException("Gardener not found");
+
+        Configuration configuration = getConfiguration(props);
+        World world = new World(1);
+        Game game = new Game(world, configuration, gardenerPosition);
+        Map level = new Level(game, 1, mapLevel);
+        world.put(1, level);
+        return game;
     }
 
     public Game load() {
         Properties emptyConfig = new Properties();
         MapLevel mapLevel = new MapLevelDefaultStart();
         Position gardenerPosition = mapLevel.getGardenerPosition();
-        Position hornetPosition = mapLevel.getHornetPosition();
-        Position waspPosition = mapLevel.getWaspPosition();
-
 
         if (gardenerPosition == null )
             throw new RuntimeException("Gardener not found");
-        if (hornetPosition == null )
-            throw new RuntimeException("Hornet not found");
-        if (waspPosition == null )
-            throw new RuntimeException("Wasp not found");
+
         Configuration configuration = getConfiguration(emptyConfig);
         World world = new World(1);
-        Game game = new Game(world, configuration, gardenerPosition,hornetPosition,waspPosition);
+        Game game = new Game(world, configuration, gardenerPosition);
         Map level = new Level(game, 1, mapLevel);
         world.put(1, level);
         return game;

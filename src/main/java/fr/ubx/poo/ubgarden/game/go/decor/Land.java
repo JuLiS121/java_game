@@ -3,6 +3,7 @@ package fr.ubx.poo.ubgarden.game.go.decor;
 import fr.ubx.poo.ubgarden.game.Position;
 import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
 import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
+import fr.ubx.poo.ubgarden.game.go.personage.Hornet;
 
 public class Land extends Decor{
     public Land(Position position) {

@@ -11,12 +11,12 @@ public class MapLevelDefaultStart extends MapLevel {
     private final MapEntity[][] level1 = {
             {Grass, Grass, Grass, Grass, Carrots, Carrots, Carrots, Carrots, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, DoorNextClosed},
             {Insecticide, Gardener, Grass, Grass, Carrots, Carrots, Carrots, Carrots, Flowers, Tree, Grass, Grass, Grass, Tree, Tree, Grass, Grass, Grass},
-            {Grass, Grass, Grass, Grass, Land, Land, Land, Land, PoisonedApple, Grass, Grass, Hornet, Grass, Grass, Tree, Grass, Grass,Tree},
+            {Grass, Grass, Grass, Grass, Land, Land, Land, Land, PoisonedApple, Grass, Grass, Grass, Grass, Grass, Tree, Grass, Grass,Tree},
             {Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Apple, Grass, Grass, Tree, Grass, Grass, Grass},
             {PoisonedApple, Tree, Grass, Grass, Grass, PoisonedApple, Grass, Grass, Grass, Flowers, Grass, Grass, Flowers, Grass, Grass, Flowers, Apple, Grass},
-            {Grass, Tree, Tree, Tree, Grass, Grass, Carrots, Carrots, Carrots, Hornet, Grass, Grass, Flowers, Grass, Grass, Flowers, Grass, Grass},
+            {Grass, Tree, Tree, Tree, Grass, Grass, Carrots, Carrots, Carrots, Grass, Grass, Grass, Flowers, Grass, Grass, Flowers, Grass, Grass},
             {Grass, Grass, Grass, Tree, Grass, Grass, Carrots, Carrots, Carrots, NestHornet, NestWasp, Insecticide, Flowers, Flowers, Flowers, Flowers, Grass, Grass},
-            {Grass, Tree, Grass, Tree, Wasp, Grass, Carrots, Carrots, Carrots, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Hedgehog}
+            {Grass, Tree, Grass, Tree, Grass, Grass, Carrots, Carrots, Carrots, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Grass, Hedgehog}
     };
 
     public MapLevelDefaultStart() {

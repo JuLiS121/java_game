@@ -22,6 +22,7 @@ public class Level implements Map {
     private final int width;
     private boolean gameWon = false;
     private final int height;
+    private int totalCarots = 0;
 
     private final java.util.Map<Position, Decor> decors = new HashMap<>();
     private final List<GameObject> characters = new ArrayList<>();
@@ -67,10 +68,11 @@ public class Level implements Map {
                         Decor land = new Land(position);
                         land.setBonus(new Carots(position, land));
                         decors.put(position, land);
+                        totalCarots++;
                         break;
                     }
                     case NestHornet: {
-                        decors.put(position, new NestHornet(position));
+                        decors.put(position, new NestHornet(game,position));
                         break;
                     }
                     case NestWasp: {
@@ -102,6 +104,7 @@ public class Level implements Map {
                         throw new RuntimeException("EntityCode " + mapEntity.name() + " not processed");
                 }
             }
+        game.getGardener().getTotalCarrots(totalCarots);
     }
 
     @Override

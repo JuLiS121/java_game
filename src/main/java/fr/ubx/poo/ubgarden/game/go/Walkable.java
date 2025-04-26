@@ -2,6 +2,7 @@ package fr.ubx.poo.ubgarden.game.go;
 import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
 
 import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
+import fr.ubx.poo.ubgarden.game.go.personage.Hornet;
 import fr.ubx.poo.ubgarden.game.go.personage.Wasp;
 
 public interface Walkable {
@@ -14,6 +15,7 @@ public interface Walkable {
      */
     boolean walkableBy(Gardener gardener);
     boolean walkableBy(Wasp wasp);
+    boolean walkableBy(Hornet hornet);
 
     /**
      * Returns the amount of energy consumed when walking over this object.

@@ -17,8 +17,6 @@ public class NestWasp extends Decor {
         this.game = game;
     }
 
-
-
     @Override
     public void update(long now) {
         if (now - lastSpawnTime > SPAWN_FREQUENCY) {
@@ -51,10 +49,8 @@ public class NestWasp extends Decor {
         return decor == null || !decor.hasObstacle();
     }
 
-
     @Override
     public boolean hasObstacle() {
         return true;
     }
-
 }

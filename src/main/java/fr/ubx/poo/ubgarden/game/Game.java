@@ -5,6 +5,7 @@ import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
 import fr.ubx.poo.ubgarden.game.go.personage.Hornet;
 import fr.ubx.poo.ubgarden.game.go.personage.Wasp;
 import fr.ubx.poo.ubgarden.game.view.Sprite;
+import fr.ubx.poo.ubgarden.game.view.SpriteHornet;
 import fr.ubx.poo.ubgarden.game.view.SpriteWasp;
 
 import javax.swing.*;
@@ -18,24 +19,20 @@ public class Game {
     private final Configuration configuration;
     private final World world;
     private final Gardener gardener;
-    //private final NestWasp nestWasp;
-    private final Hornet hornet;
-    private final Wasp wasp;
     private List<Wasp> wasps = new ArrayList<>();
+    private List<Hornet> hornets = new ArrayList<>();
     private double waspMoveFrequency = 1.0;
+    private double hornetMoveFrequency = 2.0;
     private boolean switchLevelRequested = false;
     private int switchLevel;
     private boolean gameOver = false;
     private List<Sprite> sprites = new ArrayList<>();
 
 
-    public Game(World world, Configuration configuration, Position gardenerPosition,Position hornetPosition,Position waspPosition) {
+    public Game(World world, Configuration configuration, Position gardenerPosition) {
         this.configuration = configuration;
         this.world = world;
         gardener = new Gardener(this, gardenerPosition);
-        hornet = new Hornet(this, hornetPosition);
-        wasp = new Wasp(this, waspPosition);
-
     }
 
     public Configuration configuration() {
@@ -45,12 +42,7 @@ public class Game {
     public Gardener getGardener() {
         return this.gardener;
     }
-    public Hornet getHornet() {
-        return this.hornet;
-    }
-    public Wasp getWasp() {
-        return this.wasp;
-    }
+
     public boolean isGameOver() {
         return gameOver;
     }
@@ -58,6 +50,7 @@ public class Game {
     public void setGameOver(boolean gameOver) {
         this.gameOver = gameOver;
     }
+
     public World world() {
         return world;
     }
@@ -82,6 +75,9 @@ public class Game {
     public void addWasp(Wasp wasp) {
         wasps.add(wasp);
     }
+    public void addHornet(Hornet hornet) {
+        hornets.add(hornet);
+    }
     public void addBonus(Bonus bonus) {
         bonuses.add(bonus);
     }
@@ -95,6 +91,10 @@ public class Game {
         return 1;
     }
 
+    public double getHornetMoveFrequency() {
+        return 0.5;
+    }
+
     public World getWorld() {
         return world;
     }
@@ -103,18 +103,24 @@ public class Game {
         return wasps;
     }
 
-
+    public List<Hornet> getHornets() {
+        return hornets;
+    }
 
     public void removeWasp(Wasp wasp) {
         sprites.removeIf(sprite -> sprite instanceof SpriteWasp && ((SpriteWasp) sprite).getWasp() == wasp);
     }
 
-
-
-
+    public void removeHornet(Hornet hornet) {
+        sprites.removeIf(sprite -> sprite instanceof SpriteHornet && ((SpriteHornet) sprite).getHornet() == hornet);
+    }
 
     public void setWaspMoveFrequency(double frequency) {
         this.waspMoveFrequency = frequency;
+    }
+
+    public void setHornetMoveFrequency(double frequency) {
+        this.hornetMoveFrequency = frequency;
     }
 }
 

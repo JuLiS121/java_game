@@ -34,11 +34,12 @@ public final class GameEngine {
     private static AnimationTimer gameLoop;
     private final Game game;
     private final Gardener gardener;
-    private final Hornet hornet;
     private long lastWaspCreationTime = 0;
 
-    private final Wasp wasp;
     private final List<Wasp> wasps = new ArrayList<>();
+
+    private final List<Hornet> hornets = new ArrayList<>();
+
 
     private final List<Sprite> sprites = new LinkedList<>();
     private final Set<Sprite> cleanUpSprites = new HashSet<>();
@@ -56,8 +57,6 @@ public final class GameEngine {
         this.game = game;
         this.scene = scene;
         this.gardener = game.getGardener();
-        this.hornet = game.getHornet();
-        this.wasp = game.getWasp();
 
         initialize();
         buildAndSetGameLoop();
@@ -97,8 +96,6 @@ public final class GameEngine {
         }
 
         sprites.add(new SpriteGardener(layer, gardener));
-        sprites.add(new SpriteHornet(layer, hornet));
-        sprites.add(new SpriteWasp(layer, wasp));
 
         resizeScene(sceneWidth, sceneHeight);
 
@@ -203,17 +200,20 @@ public final class GameEngine {
 
         if (currentTimeInSeconds - lastWaspCreationTime >= 5) {
             createNewWasp();
+            createNewHornet();
             lastWaspCreationTime = currentTimeInSeconds;
         }
 
         game.world().getGrid().values().forEach(decor -> decor.update(now));
 
         gardener.update(now);
-        hornet.update(now);
-        wasp.update(now);
 
         for (Wasp wasp : new ArrayList<>(game.getWasps())) {
             wasp.update(now);
+        }
+
+        for (Hornet hornet : new ArrayList<>(game.getHornets())) {
+            hornet.update(now);
         }
 
         // Vérifier si le jardinier a perdu
@@ -249,6 +249,31 @@ public final class GameEngine {
     }
 
 
+    private void createNewHornet() {
+        Position fixedPosition = new Position(1, 5, 5);
+
+        Hornet newHornet = new Hornet(game, fixedPosition);
+        game.addHornet(newHornet);  // Ajoute la guêpe au jeu
+        hornets.add(newHornet);
+
+        newHornet.setModified(true);
+
+        SpriteHornet spriteHornet = new SpriteHornet(layer, newHornet);
+        sprites.add(spriteHornet);
+
+        // Créer un insecticide à une position aléatoire
+        Position randomBombPosition = getRandomEmptyPosition();
+        if (randomBombPosition != null) {
+            Grass grass = new Grass(randomBombPosition);
+            Insecticide insecticide = new Insecticide(randomBombPosition, grass);
+
+            game.world().addBonus(game.world().currentLevel(), insecticide);
+
+            Sprite insecticideSprite = SpriteFactory.create(layer, insecticide);
+            sprites.add(insecticideSprite);
+
+        }
+    }
 
 
 

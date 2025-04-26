@@ -27,6 +27,8 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     private int carotsCount;
     private int diseaseLevel;
     private int currentEnergy;
+    private long lastEnergyRegenTime = 0;
+    private boolean carotsLeft = true;
 
     public Gardener(Game game, Position position) {
 
@@ -42,6 +44,8 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return this.energy;
     }
 
+    public boolean getCarotsLeft(){ return carotsLeft;}
+
     public void requestMove(Direction direction) {
         if (direction != this.direction) {
             this.direction = direction;
@@ -52,15 +56,22 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
     @Override
     public final boolean canMove(Direction direction) {
+        boolean hasEnergy = currentEnergy > 0;
         switch (direction){
             case UP -> {
-                return this.getPosition().y() > 0;
+                return this.getPosition().y() > 0 && hasEnergy;
             }
             case LEFT -> {
-                return this.getPosition().x() > 0;
+                return this.getPosition().x() > 0 && hasEnergy;
+            }
+            case RIGHT -> {
+                return this.getPosition().x() < game.world().getGrid().width() && hasEnergy;
+            }
+            case DOWN -> {
+                return this.getPosition().y() < game.world().getGrid().height() && hasEnergy;
             }
         }
-        return true;
+        return hasEnergy;
     }
 
     @Override
@@ -85,20 +96,20 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return getPosition();
     }
 
-
-
     public void update(long now) {
         if (moveRequested) {
-            //currentEnergy = Math.max(0, currentEnergy - (getDiseaseLevel()));
             move(direction);
-            useInsecticide();
-        }
-        else {
-            if (currentEnergy < energy) {
-                //currentEnergy++;
+        } else {
+            if (currentEnergy < 100 && now - lastEnergyRegenTime >= 1000000000) {
+                currentEnergy++;
+                lastEnergyRegenTime = now;
+                setModified(true);
             }
         }
         moveRequested = false;
+        if(carotsCount == 0) {
+            carotsLeft = false;
+        }
     }
 
     public void hurt(int damage) {
@@ -161,11 +172,11 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return carotsCount;
     }
 
+    public void getTotalCarrots(int totalCarrots) { this.carotsCount = totalCarrots; }
 
     public void setCarotsCount(int carotsCount){
         this.carotsCount += carotsCount;
     }
-
 
     public void useInsecticide() {
         if (getInsecticideCount() > 0) {
@@ -185,9 +196,6 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
             System.out.println("Aucun insecticide disponible !");
         }
     }
-
-
-
 }
 
 
