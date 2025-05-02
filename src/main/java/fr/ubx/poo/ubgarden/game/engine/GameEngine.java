@@ -161,7 +161,6 @@ public final class GameEngine {
             if (hornet.getPosition().equals(gardenerPosition)) {
                 if (gardener.getInsecticideCount() > 0) {
                     gardener.useInsecticide();
-                    System.out.println("Frelon touché avec l'insecticide !");
                 } else {
                     hornet.sting(gardener);
                     cleanupSprites();
