@@ -155,6 +155,21 @@ public final class GameEngine {
                 break;
             }
         }
+        Iterator<Hornet> hornetIterator = game.getHornets().iterator();
+        while (hornetIterator.hasNext()) {
+            Hornet hornet = hornetIterator.next();
+            if (hornet.getPosition().equals(gardenerPosition)) {
+                if (gardener.getInsecticideCount() > 0) {
+                    gardener.useInsecticide();
+                    System.out.println("Frelon touché avec l'insecticide !");
+                } else {
+                    hornet.sting(gardener);
+                    cleanupSprites();
+
+                }
+                break;
+            }
+        }
     }
 
 

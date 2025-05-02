@@ -192,6 +192,21 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
                     break;
                 }
             }
+            for (Hornet hornet : game.getHornets()) {
+                if (hornet.getPosition().equals(currentPosition)) {
+                    if (getInsecticideCount() >= 2) {
+                        setInsecticideCount( - 2);
+
+                        // hornet.takeDamage(2);
+                        System.out.println("Frelon touché avec insecticide !");
+
+
+                    }
+                    return;
+                }
+            }
+
+
         } else {
             System.out.println("Aucun insecticide disponible !");
         }

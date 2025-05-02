@@ -40,8 +40,8 @@ public class World {
 
 
     public boolean isInside(Position position) {
-        Map grid = getGrid(position.level());
-        return grid != null && grid.inside(position);
+        return position.x() >= 0 && position.x() < getGrid().width() &&
+                position.y() >= 0 && position.y() < getGrid().height() - 1;
     }
     public void addBonus(int level, Bonus bonus) {
         if (!levelBonuses.containsKey(level)) {

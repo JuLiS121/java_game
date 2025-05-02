@@ -148,7 +148,6 @@ public class Hornet extends GameObject implements Movable, PickupVisitor, WalkVi
             game.setGameOver(true);
         }
 
-        System.out.println("Guêpe morte après piqûre 2!");
     }
 }
 
