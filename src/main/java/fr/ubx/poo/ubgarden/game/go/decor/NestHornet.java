@@ -11,7 +11,7 @@ import java.util.List;
 public class NestHornet extends Decor {
     private final Game game;
     private long lastSpawnTime = 0;
-    private static final long SPAWN_FREQUENCY = 5000000000L;
+    private static final long SPAWN_FREQUENCY = 10000000000L;
     public NestHornet(Game game,Position position) {
         super(position);
         this.game = game;

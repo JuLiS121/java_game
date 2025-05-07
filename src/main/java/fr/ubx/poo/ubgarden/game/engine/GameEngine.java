@@ -37,6 +37,7 @@ public final class GameEngine {
     private final Game game;
     private final Gardener gardener;
     private long lastWaspCreationTime = 0;
+    private long lastHornetCreationTime = 0;
 
     private final List<Wasp> wasps = new ArrayList<>();
 
@@ -135,9 +136,7 @@ public final class GameEngine {
             Position doorPosition = new Position(nextLevel, 17, 0);
 
             if (game.getGardener().getPosition().equals(doorPosition)) {
-                if (areAllCarrotsCollected()) {
-
-
+                if(!game.getGardener().getCarotsLeft()){
                     game.world().getLevel(game.world().currentLevel()).openDoor();
                 }
 
@@ -151,18 +150,6 @@ public final class GameEngine {
             }
         }
     }
-
-
-    private boolean areAllCarrotsCollected() {
-        for (Bonus b : game.getWorld().getBonuses(game.getWorld().currentLevel())) {
-            if (b instanceof Carots) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-
 
     private void checkCollision() {
         // Vérifier la présence d'une guêpe sur la position du jardinier
@@ -184,23 +171,26 @@ public final class GameEngine {
             }
         }
         Iterator<Hornet> hornetIterator = game.getHornets().iterator();
+        boolean hornetAtSamePosition = false;
+
         while (hornetIterator.hasNext()) {
             Hornet hornet = hornetIterator.next();
-            if (hornet.getPosition().equals(gardenerPosition)) {
+
+            if (hornet.getPosition().equals(gardener.getPosition())) {
+                hornetAtSamePosition = true;
+
                 if (gardener.getInsecticideCount() > 0) {
                     gardener.useInsecticide();
-                } else {
-                    hornet.sting(gardener);
-                    cleanupSprites();
+                    hornet.addInsecticideDamage(1);
 
-                }
-                break;
+                    if (hornet.getInsecticideDamage() >= 2) {
+                        hornetIterator.remove();
+                    }
+                } 
             }
         }
+
     }
-
-
-
 
     private void processInput() {
         if (input.isExit()) {
@@ -238,12 +228,16 @@ public final class GameEngine {
     }
 
     private void update(long now) {
-        long currentTimeInSeconds = now / 1_000_000_000;
+        long currentTimeInSeconds = now / 1000000000;
 
         if (currentTimeInSeconds - lastWaspCreationTime >= 5) {
             createNewWasp();
-            createNewHornet();
             lastWaspCreationTime = currentTimeInSeconds;
+        }
+
+        if (currentTimeInSeconds - lastHornetCreationTime >= 10) {
+            createNewHornet();
+            lastHornetCreationTime = currentTimeInSeconds;
         }
 
         game.world().getGrid().values().forEach(decor -> decor.update(now));
@@ -290,7 +284,6 @@ public final class GameEngine {
         }
     }
 
-
     private void createNewHornet() {
         Position fixedPosition = new Position(1, 5, 5);
 
@@ -317,8 +310,6 @@ public final class GameEngine {
         }
     }
 
-
-
     private Position getRandomEmptyPosition() {
         Random rand = new Random();
         List<Position> emptyPositions = new ArrayList<>();
@@ -341,8 +332,6 @@ public final class GameEngine {
 
         return emptyPositions.get(rand.nextInt(emptyPositions.size()));
     }
-
-
 
     public void cleanupSprites() {
         sprites.forEach(sprite -> {
@@ -393,9 +382,4 @@ public final class GameEngine {
             System.out.println("oki!");
         }
     }
-
-
-
-
-
 }

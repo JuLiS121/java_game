@@ -41,7 +41,7 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         this.direction = Direction.DOWN;
         this.energy = game.configuration().gardenerEnergy();
         this.diseaseLevel = 1;
-        this.currentEnergy= energy;
+        this.currentEnergy= game.configuration().gardenerEnergy();
         this.carotsCount = 0;
         effectDuration = game.configuration().diseaseDuration();
     }
@@ -153,7 +153,6 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return direction;
     }
 
-
     public void setPosition(Position position) {
         super.setPosition(position);
         game.world().getGrid().get(position).pickUpBy(this);
@@ -172,10 +171,6 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
     public Game getGame(){
         return this.game;
-    }
-
-    public void setDiseaseLevel(int diseaseLevel) {
-        this.diseaseLevel += diseaseLevel;
     }
 
     public void resetDiseaseLevel() {

@@ -24,12 +24,21 @@ public class Hornet extends GameObject implements Movable, PickupVisitor, WalkVi
     private long lastMoveTime = 0;
     private final long moveFrequency;
     private final Game game;
+    private int insecticideDamage = 0;
 
     public Hornet(Game game, Position position) {
         super(game, position);
         this.direction = Direction.DOWN;
         this.game = game;
-        this.moveFrequency = (long) (1_000_000_000 / game.getHornetMoveFrequency());
+        this.moveFrequency = (long) (1000000000 / game.getHornetMoveFrequency());
+    }
+
+    public void addInsecticideDamage(int damage) {
+        this.insecticideDamage += damage;
+    }
+
+    public int getInsecticideDamage() {
+        return insecticideDamage;
     }
 
     @Override
@@ -95,7 +104,7 @@ public class Hornet extends GameObject implements Movable, PickupVisitor, WalkVi
 
             // Collision avec le jardinier
             if (this.getPosition().equals(game.getGardener().getPosition())) {
-                game.getGardener().hurt(20);
+                game.getGardener().hurt(30);
 
                 if (game.getGardener().getCurrentEnergy() <= 0) {
                     game.setGameOver(true);
@@ -122,14 +131,6 @@ public class Hornet extends GameObject implements Movable, PickupVisitor, WalkVi
             Direction chosen = possibleDirections.get(random.nextInt(possibleDirections.size()));
             Position nextPos = chosen.nextPosition(getPosition());
 
-            // Vérifie si bombe
-            GameObject obj = game.world().getGrid().get(nextPos);
-            if (obj instanceof Insecticide) {
-                game.removeHornet(this);
-                System.out.println("Guêpe tuée par une bombe !");
-                return;
-            }
-
             setPosition(nextPos);
             direction = chosen;
             setModified(true);
@@ -137,7 +138,7 @@ public class Hornet extends GameObject implements Movable, PickupVisitor, WalkVi
     }
 
     public boolean canWalkOn(Flowers flower) {
-        return false;
+        return true;
     }
 
     public void sting(Gardener gardener) {

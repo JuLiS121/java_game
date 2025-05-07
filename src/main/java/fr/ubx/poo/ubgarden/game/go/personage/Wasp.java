@@ -29,7 +29,7 @@ public class Wasp extends GameObject implements Movable, PickupVisitor, WalkVisi
         super(game, position);
         this.direction = Direction.DOWN;
         this.game = game;
-        this.moveFrequency = (long) (1_000_000_000 / game.getWaspMoveFrequency());
+        this.moveFrequency = (long) (1000000000 / game.getWaspMoveFrequency());
     }
 
     @Override
@@ -56,9 +56,6 @@ public class Wasp extends GameObject implements Movable, PickupVisitor, WalkVisi
 
         return true;
     }
-
-
-
 
     @Override
     public Position move(Direction direction) {
@@ -128,28 +125,14 @@ public class Wasp extends GameObject implements Movable, PickupVisitor, WalkVisi
             Direction chosen = possibleDirections.get(random.nextInt(possibleDirections.size()));
             Position nextPos = chosen.nextPosition(getPosition());
 
-            // Vérifie si bombe
-            GameObject obj = game.world().getGrid().get(nextPos);
-            if (obj instanceof Insecticide) {
-                game.removeWasp(this);
-                System.out.println("Guêpe tuée par une bombe !");
-                return;
-            }
-
             setPosition(nextPos);
             direction = chosen;
             setModified(true);
         }
     }
 
-    @Override
-    public boolean canWalkOn(Tree tree) {
-        return false;
-    }
-
-
     public boolean canWalkOn(Flowers flower) {
-        return false;
+        return true;
     }
 
     public void sting(Gardener gardener) {
@@ -162,9 +145,6 @@ public class Wasp extends GameObject implements Movable, PickupVisitor, WalkVisi
 
         System.out.println("Guêpe morte après piqûre 2!");
     }
-
-
-
 }
 
 
