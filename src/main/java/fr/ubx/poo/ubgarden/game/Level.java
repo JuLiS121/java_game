@@ -23,6 +23,7 @@ public class Level implements Map {
     private boolean gameWon = false;
     private final int height;
     private int totalCarots = 0;
+    private final int TOTAL_CARROTS = 17;
 
     private final java.util.Map<Position, Decor> decors = new HashMap<>();
     private final List<GameObject> characters = new ArrayList<>();
@@ -69,7 +70,12 @@ public class Level implements Map {
                         land.setBonus(new Carots(position, land));
                         decors.put(position, land);
                         totalCarots++;
+                        if (totalCarots == TOTAL_CARROTS) {
+                            openDoorToNextLevel();
+
+                        }
                         break;
+
                     }
                     case NestHornet: {
                         decors.put(position, new NestHornet(game,position));
@@ -149,7 +155,7 @@ public class Level implements Map {
         Hedgehog hedgehog = getHedgehog();
         if (hedgehog != null && gardener.getPosition().equals(hedgehog.getPosition())) {
             gameWon = true;
-            return true;  // Condition de victoire : le jardinier est sur le hérisson
+            return true;
         }
         return false;
     }
@@ -161,10 +167,33 @@ public class Level implements Map {
     public boolean checkDefeat(Gardener gardener) {
         for (GameObject object : characters) {
             if ((object instanceof Hornet || object instanceof Wasp) && object.getPosition().equals(gardener.getPosition())) {
-                return true;  // Condition de défaite : jardinier est sur une guêpe ou un frelon
+                return true;
             }
         }
         return false;
+    }
+public void openDoor(){
+        openDoorToNextLevel();
+}
+    private void openDoorToNextLevel() {
+        for (Position pos : decors.keySet()) {
+            Decor decor = decors.get(pos);
+            if (decor instanceof ClosedDoor) {
+                OpenedDoor openedDoor = new OpenedDoor(pos);
+                decors.put(pos, openedDoor);
+
+                System.out.println("La porte s'est ouverte !");
+            }
+        }
+    }
+
+    public void carrotCollected() {
+        if (totalCarots > 0) {
+            totalCarots--;
+            if (totalCarots == 0) {
+                openDoorToNextLevel();
+            }
+        }
     }
 }
 

@@ -10,6 +10,8 @@ import java.util.Random;
 public class World {
     private final java.util.Map<Integer, Map> grids = new HashMap<>();
     private final java.util.Map<Integer, List<Bonus>> levelBonuses = new HashMap<>();
+    private final java.util.Map<Integer, Level> levels = new HashMap<>();
+
     private int currentLevel = 1;
 
     public World(int levels) {
@@ -32,7 +34,9 @@ public class World {
     public Map getGrid() {
         return getGrid(currentLevel);
     }
-
+    public Level getLevel(int index ){
+        return levels.get(index);
+    }
     public void put(int level, Map grid) {
         this.grids.put(level, grid);
         this.levelBonuses.put(level, new ArrayList<>());

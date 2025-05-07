@@ -67,7 +67,9 @@ public class Game {
         this.switchLevel = level;
         switchLevelRequested = true;
     }
-
+    public Level getCurrentLevel(){
+        return (Level) world.getGrid();
+    }
     public void clearSwitchLevel() {
         switchLevelRequested = false;
     }

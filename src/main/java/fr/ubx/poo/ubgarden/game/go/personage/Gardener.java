@@ -151,6 +151,9 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         this.insecticideCount = Math.min(this.insecticideCount + amount, 200);
     }
 
+    public Game getGame(){
+        return this.game;
+    }
 
     public void setDiseaseLevel(int diseaseLevel) {
         this.diseaseLevel += diseaseLevel;

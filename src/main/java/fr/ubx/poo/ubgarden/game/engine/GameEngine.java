@@ -7,6 +7,8 @@ package fr.ubx.poo.ubgarden.game.engine;
 import fr.ubx.poo.ubgarden.game.Direction;
 import fr.ubx.poo.ubgarden.game.Game;
 import fr.ubx.poo.ubgarden.game.Position;
+import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
+import fr.ubx.poo.ubgarden.game.go.bonus.Carots;
 import fr.ubx.poo.ubgarden.game.go.bonus.Insecticide;
 import fr.ubx.poo.ubgarden.game.go.decor.Decor;
 import fr.ubx.poo.ubgarden.game.go.decor.ground.Grass;
@@ -125,16 +127,42 @@ public final class GameEngine {
     }
 
 
+
+
     private void checkLevel() {
         if (game.isSwitchLevelRequested()) {
-            // Find the new level to switch to
-            // clear all sprites
-            // change the current level
-            // Find the position of the door to reach
-            // Set the position of the gardener
-            // initialize();
+            int nextLevel = game.getSwitchLevel();
+            Position doorPosition = new Position(nextLevel, 17, 0);
+
+            if (game.getGardener().getPosition().equals(doorPosition)) {
+                if (areAllCarrotsCollected()) {
+
+
+                    game.world().getLevel(game.world().currentLevel()).openDoor();
+                }
+
+                // Change de niveau
+                game.getWorld().setCurrentLevel(nextLevel);
+                game.getGardener().setPosition(new Position(nextLevel, 18, 8));
+                game.clearSwitchLevel();
+                initialize();
+            } else {
+                System.out.println("Le jardinier n'est pas à la porte. Position: " + game.getGardener().getPosition());
+            }
         }
     }
+
+
+    private boolean areAllCarrotsCollected() {
+        for (Bonus b : game.getWorld().getBonuses(game.getWorld().currentLevel())) {
+            if (b instanceof Carots) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
 
     private void checkCollision() {
         // Vérifier la présence d'une guêpe sur la position du jardinier
