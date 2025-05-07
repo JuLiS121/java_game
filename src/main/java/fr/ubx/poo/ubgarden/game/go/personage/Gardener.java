@@ -19,6 +19,9 @@ import fr.ubx.poo.ubgarden.game.go.decor.*;
 import fr.ubx.poo.ubgarden.game.go.decor.ground.Grass;
 import fr.ubx.poo.ubgarden.game.go.decor.ground.Ground;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Gardener extends GameObject implements Movable, PickupVisitor, WalkVisitor {
     private final int energy;
     private Direction direction;
@@ -29,15 +32,18 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     private int currentEnergy;
     private long lastEnergyRegenTime = 0;
     private boolean carotsLeft = true;
+    private long effectDuration;
+
+    private final List<Long> diseaseEndTimes = new ArrayList<>();
 
     public Gardener(Game game, Position position) {
-
         super(game, position);
         this.direction = Direction.DOWN;
         this.energy = game.configuration().gardenerEnergy();
         this.diseaseLevel = 1;
         this.currentEnergy= energy;
         this.carotsCount = 0;
+        effectDuration = game.configuration().diseaseDuration();
     }
 
     public int getEnergy() {
@@ -45,6 +51,19 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     }
 
     public boolean getCarotsLeft(){ return carotsLeft;}
+
+    public void addPoisonedAppleEffect() {
+        long endTime = System.currentTimeMillis() + effectDuration;
+        diseaseEndTimes.add(endTime);
+        updateDiseaseLevel();
+    }
+
+    private void updateDiseaseLevel() {
+        long currentTime = System.currentTimeMillis();
+        diseaseEndTimes.removeIf(endTime -> endTime < currentTime);
+
+        diseaseLevel = Math.max(1, diseaseEndTimes.size()+1);
+    }
 
     public void requestMove(Direction direction) {
         if (direction != this.direction) {
@@ -65,10 +84,10 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
                 return this.getPosition().x() > 0 && hasEnergy;
             }
             case RIGHT -> {
-                return this.getPosition().x() < game.world().getGrid().width() && hasEnergy;
+                return this.getPosition().x() < game.world().getGrid().width() -1 && hasEnergy;
             }
             case DOWN -> {
-                return this.getPosition().y() < game.world().getGrid().height() && hasEnergy;
+                return this.getPosition().y() < game.world().getGrid().height() -1 && hasEnergy;
             }
         }
         return hasEnergy;
@@ -97,6 +116,7 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     }
 
     public void update(long now) {
+        updateDiseaseLevel();
         if (moveRequested) {
             move(direction);
         } else {
@@ -121,7 +141,6 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         }
     }
 
-
     public void setInsecticideCount(int count){
         insecticideCount = Math.min(200, insecticideCount + count);
     }
@@ -136,7 +155,7 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
 
 
     public void setPosition(Position position) {
-        super.setPosition(position); // Mise à jour de la position
+        super.setPosition(position);
         game.world().getGrid().get(position).pickUpBy(this);
         setModified(true);
     }
@@ -182,36 +201,26 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     }
 
     public void useInsecticide() {
-        if (getInsecticideCount() > 0) {
-            Position currentPosition = getPosition();
+        Position currentPosition = getPosition();
 
-            for (Wasp wasp : game.getWasps()) {
-                if (wasp.getPosition().equals(currentPosition)) {
+        for (Wasp wasp : game.getWasps()) {
+            if (wasp.getPosition().equals(currentPosition)) {
+                if (insecticideCount > 0) {
                     setInsecticideCount(-1);
-
                     game.removeWasp(wasp);
-                    System.out.println("wasp drop!");
-
-                    break;
                 }
+                return;
             }
-            for (Hornet hornet : game.getHornets()) {
-                if (hornet.getPosition().equals(currentPosition)) {
-                    if (getInsecticideCount() >= 2) {
-                        setInsecticideCount( - 2);
+        }
 
-                        // hornet.takeDamage(2);
-                        System.out.println("Frelon touché avec insecticide !");
-
-
-                    }
-                    return;
+        for (Hornet hornet : game.getHornets()) {
+            if (hornet.getPosition().equals(currentPosition)) {
+                if (insecticideCount >= 2) {
+                    setInsecticideCount(-2);
+                    game.removeHornet(hornet);
                 }
+                return;
             }
-
-
-        } else {
-            System.out.println("Aucun insecticide disponible !");
         }
     }
 }

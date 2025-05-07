@@ -22,7 +22,7 @@ public class Game {
     private List<Wasp> wasps = new ArrayList<>();
     private List<Hornet> hornets = new ArrayList<>();
     private double waspMoveFrequency = 1.0;
-    private double hornetMoveFrequency = 2.0;
+    private double hornetMoveFrequency = 0.5;
     private boolean switchLevelRequested = false;
     private int switchLevel;
     private boolean gameOver = false;
@@ -84,17 +84,16 @@ public class Game {
         bonuses.add(bonus);
     }
 
-    // Méthode pour obtenir tous les bonus
     public List<Bonus> getBonuses() {
         return bonuses;
     }
 
-    public int getWaspMoveFrequency() {
-        return 1;
+    public double getWaspMoveFrequency() {
+        return waspMoveFrequency;
     }
 
     public double getHornetMoveFrequency() {
-        return 0.5;
+        return hornetMoveFrequency;
     }
 
     public World getWorld() {

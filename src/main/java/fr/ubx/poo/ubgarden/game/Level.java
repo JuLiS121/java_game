@@ -23,15 +23,23 @@ public class Level implements Map {
     private boolean gameWon = false;
     private final int height;
     private int totalCarots = 0;
-    private final int TOTAL_CARROTS = 17;
+    private Position nextLevelDoorPosition;
+    private final MapLevel entities;
 
     private final java.util.Map<Position, Decor> decors = new HashMap<>();
     private final List<GameObject> characters = new ArrayList<>();
+
+    public Position getNextLevelDoorPosition() {
+        return nextLevelDoorPosition;
+    }
 
     public Level(Game game, int level, MapLevel entities) {
         this.level = level;
         this.width = entities.width();
         this.height = entities.height();
+        this.entities = entities;
+
+        game.getGardener().getTotalCarrots(totalCarots);
 
         for (int i = 0; i < width; i++)
             for (int j = 0; j < height; j++) {
@@ -53,9 +61,11 @@ public class Level implements Map {
                     case Hedgehog:
                         decors.put(position, new Hedgehog(position));
                         break;
-                    case DoorNextClosed:
+                    case DoorNextClosed: {
                         decors.put(position, new ClosedDoor(position));
+                        nextLevelDoorPosition = position;
                         break;
+                    }
                     case DoorNextOpened:
                         decors.put(position, new OpenedDoor(position));
                         break;
@@ -70,9 +80,8 @@ public class Level implements Map {
                         land.setBonus(new Carots(position, land));
                         decors.put(position, land);
                         totalCarots++;
-                        if (totalCarots == TOTAL_CARROTS) {
+                        if (!game.getGardener().getCarotsLeft()) {
                             openDoorToNextLevel();
-
                         }
                         break;
 
@@ -110,7 +119,6 @@ public class Level implements Map {
                         throw new RuntimeException("EntityCode " + mapEntity.name() + " not processed");
                 }
             }
-        game.getGardener().getTotalCarrots(totalCarots);
     }
 
     @Override
@@ -172,17 +180,17 @@ public class Level implements Map {
         }
         return false;
     }
-public void openDoor(){
-        openDoorToNextLevel();
-}
-    private void openDoorToNextLevel() {
-        for (Position pos : decors.keySet()) {
-            Decor decor = decors.get(pos);
-            if (decor instanceof ClosedDoor) {
-                OpenedDoor openedDoor = new OpenedDoor(pos);
-                decors.put(pos, openedDoor);
 
-                System.out.println("La porte s'est ouverte !");
+    public void openDoor(){
+            openDoorToNextLevel();
+}
+    public void openDoorToNextLevel() {
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (entities.get(i, j) == MapEntity.DoorNextClosed) {
+                    entities.set(i, j, MapEntity.DoorNextOpened);
+                    System.out.println("La porte s'est ouverte !");
+                }
             }
         }
     }

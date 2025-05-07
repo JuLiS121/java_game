@@ -1,5 +1,3 @@
-
-
 package fr.ubx.poo.ubgarden.game.go.bonus;
 
 import fr.ubx.poo.ubgarden.game.Position;
@@ -13,8 +11,7 @@ public class Insecticide extends Bonus{
 
     @Override
     public void pickUpBy(Gardener gardener) {
-        gardener.addInsecticide(0);
-        gardener.setInsecticideCount(1);
+        gardener.addInsecticide(1);
         remove();
     }
     public boolean hasObstacle() {

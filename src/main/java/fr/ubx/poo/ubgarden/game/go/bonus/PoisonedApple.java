@@ -4,14 +4,16 @@ import fr.ubx.poo.ubgarden.game.Position;
 import fr.ubx.poo.ubgarden.game.go.decor.Decor;
 import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
 
-public class PoisonedApple extends Bonus{
+public class PoisonedApple extends Bonus {
+
     public PoisonedApple(Position position, Decor decor) {
         super(position, decor);
+
     }
 
     @Override
     public void pickUpBy(Gardener gardener) {
-        gardener.setDiseaseLevel(1);
-        remove();
+        gardener.addPoisonedAppleEffect();
+        remove(); // Remove the apple from the world after it's picked up
     }
 }

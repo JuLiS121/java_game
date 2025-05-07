@@ -26,17 +26,33 @@ public class GameLauncher {
     }
 
     private Configuration getConfiguration(Properties properties) {
-
-        // Load parameters
         int waspMoveFrequency = integerProperty(properties, "waspMoveFrequency", 2);
         int hornetMoveFrequency = integerProperty(properties, "hornetMoveFrequency", 1);
-
         int gardenerEnergy = integerProperty(properties, "gardenerEnergy", 100);
         int energyBoost = integerProperty(properties, "energyBoost", 50);
         long energyRecoverDuration = integerProperty(properties, "energyRecoverDuration", 1_000);
         long diseaseDuration = integerProperty(properties, "diseaseDuration", 5_000);
 
         return new Configuration(gardenerEnergy, energyBoost, energyRecoverDuration, diseaseDuration, waspMoveFrequency, hornetMoveFrequency);
+    }
+
+    private String decompress(String compressed) {
+        StringBuilder result = new StringBuilder();
+        int i = 0;
+        while (i < compressed.length()) {
+            char c = compressed.charAt(i++);
+            StringBuilder number = new StringBuilder();
+            while (i < compressed.length() && Character.isDigit(compressed.charAt(i))) {
+                number.append(compressed.charAt(i++));
+            }
+            if (number.length() > 0) {
+                int count = Integer.parseInt(number.toString());
+                result.append(String.valueOf(c).repeat(count));
+            } else {
+                result.append(c);
+            }
+        }
+        return result.toString();
     }
 
     public Game load(File file) throws IOException {
@@ -51,31 +67,38 @@ public class GameLauncher {
 
         while (line != null) {
             int i = 0;
-            while(line.charAt(i) != ' ' && line.charAt(i) != '='){
+            while (line.charAt(i) != ' ' && line.charAt(i) != '=') {
                 propName.append(line.charAt(i));
                 i++;
             }
-            while(line.charAt(i) == ' ' || line.charAt(i) == '=')i++;
-            while(line.charAt(i) != ' ' && line.charAt(i) != '=' && i < line.length() - 1){
+            while (line.charAt(i) == ' ' || line.charAt(i) == '=') i++;
+            while (i < line.length() && line.charAt(i) != ' ' && line.charAt(i) != '=') {
                 prop.append(line.charAt(i));
                 i++;
             }
-            prop.append(line.charAt(i));
-            if(!(propName.toString().equals("compression") || propName.toString().startsWith("level")))
+            if (i == line.length() - 1)
+                prop.append(line.charAt(i));
+
+            if (!(propName.toString().equals("compression") || propName.toString().startsWith("level")))
                 props.setProperty(propName.toString(), prop.toString());
-            else{
+            else
                 props1.setProperty(propName.toString(), prop.toString());
-            }
+
             line = br.readLine();
             propName.setLength(0);
             prop.setLength(0);
         }
 
         String fileCode = props1.getProperty("level1");
+        boolean compressed = Boolean.parseBoolean(props1.getProperty("compression", "false"));
+        if (compressed) {
+            fileCode = decompress(fileCode);
+        }
+
         MapLevel mapLevel = new MapLevelStart(fileCode);
         Position gardenerPosition = mapLevel.getGardenerPosition();
 
-        if (gardenerPosition == null )
+        if (gardenerPosition == null)
             throw new RuntimeException("Gardener not found");
 
         Configuration configuration = getConfiguration(props);
@@ -91,7 +114,7 @@ public class GameLauncher {
         MapLevel mapLevel = new MapLevelDefaultStart();
         Position gardenerPosition = mapLevel.getGardenerPosition();
 
-        if (gardenerPosition == null )
+        if (gardenerPosition == null)
             throw new RuntimeException("Gardener not found");
 
         Configuration configuration = getConfiguration(emptyConfig);
@@ -105,5 +128,4 @@ public class GameLauncher {
     private static class LoadSingleton {
         static final GameLauncher INSTANCE = new GameLauncher();
     }
-
 }
