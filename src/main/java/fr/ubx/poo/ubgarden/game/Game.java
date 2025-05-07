@@ -1,6 +1,9 @@
 package fr.ubx.poo.ubgarden.game;
 
+import fr.ubx.poo.ubgarden.game.go.GameObject;
 import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
+import fr.ubx.poo.ubgarden.game.go.bonus.Carots;
+import fr.ubx.poo.ubgarden.game.go.decor.Hedgehog;
 import fr.ubx.poo.ubgarden.game.go.personage.Gardener;
 import fr.ubx.poo.ubgarden.game.go.personage.Hornet;
 import fr.ubx.poo.ubgarden.game.go.personage.Wasp;
@@ -15,7 +18,7 @@ import java.util.List;
 
 public class Game {
     private final List<Bonus> bonuses = new ArrayList<>();
-
+    private final List<GameObject> characters = new ArrayList<>();
     private final Configuration configuration;
     private final World world;
     private final Gardener gardener;
@@ -111,6 +114,10 @@ public class Game {
     public void removeWasp(Wasp wasp) {
         sprites.removeIf(sprite -> sprite instanceof SpriteWasp && ((SpriteWasp) sprite).getWasp() == wasp);
     }
+    public List<GameObject> getCharacters() {
+        return characters;
+    }
+
 
     public void removeHornet(Hornet hornet) {
         sprites.removeIf(sprite -> sprite instanceof SpriteHornet && ((SpriteHornet) sprite).getHornet() == hornet);
@@ -123,6 +130,12 @@ public class Game {
     public void setHornetMoveFrequency(double frequency) {
         this.hornetMoveFrequency = frequency;
     }
+
+
+
+
+
+
 }
 
 

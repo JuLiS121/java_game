@@ -25,6 +25,7 @@ public class Level implements Map {
     private int totalCarots = 0;
     private Position nextLevelDoorPosition;
     private final MapLevel entities;
+    private boolean doorOpened = false;
 
     private final java.util.Map<Position, Decor> decors = new HashMap<>();
     private final List<GameObject> characters = new ArrayList<>();
@@ -62,6 +63,7 @@ public class Level implements Map {
                         decors.put(position, new Hedgehog(position));
                         break;
                     case DoorNextClosed: {
+
                         decors.put(position, new ClosedDoor(position));
                         nextLevelDoorPosition = position;
                         break;
@@ -150,36 +152,7 @@ public class Level implements Map {
 
     }
 
-    public Hedgehog getHedgehog() {
-        for (GameObject object : characters) {
-            if (object instanceof Hedgehog) {
-                return (Hedgehog) object;
-            }
-        }
-        return null;
-    }
 
-    public boolean checkVictory(Gardener gardener) {
-        Hedgehog hedgehog = getHedgehog();
-        if (hedgehog != null && gardener.getPosition().equals(hedgehog.getPosition())) {
-            gameWon = true;
-            return true;
-        }
-        return false;
-    }
-
-    public boolean isGameWon() {
-        return gameWon;
-    }
-
-    public boolean checkDefeat(Gardener gardener) {
-        for (GameObject object : characters) {
-            if ((object instanceof Hornet || object instanceof Wasp) && object.getPosition().equals(gardener.getPosition())) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     public void openDoor(){
             openDoorToNextLevel();
@@ -202,6 +175,17 @@ public class Level implements Map {
                 openDoorToNextLevel();
             }
         }
+    }
+
+    public boolean isDoorOpened() {
+        return doorOpened;
+    }
+
+
+    public void OpenDoor() {
+        // logique d'ouverture ici (remplacer une cellule du décor par une porte ouverte ?)
+        this.doorOpened = true;
+        // logiquement, tu modifies le décor ici, genre remplacer une ClosedDoor par une OpenDoor
     }
 }
 

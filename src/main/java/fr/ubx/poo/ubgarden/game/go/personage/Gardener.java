@@ -33,6 +33,7 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     private long lastEnergyRegenTime = 0;
     private boolean carotsLeft = true;
     private long effectDuration;
+    private boolean gameWon = false;
 
     private final List<Long> diseaseEndTimes = new ArrayList<>();
 
@@ -47,7 +48,7 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
     }
 
     public int getEnergy() {
-        return this.energy;
+        return this.currentEnergy;
     }
 
     public boolean getCarotsLeft(){ return carotsLeft;}
@@ -173,6 +174,14 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
         return this.game;
     }
 
+    public boolean isGameWon() {
+        return gameWon;
+    }
+
+    public void setGameWon(boolean value) {
+        this.gameWon = value;
+    }
+
     public void resetDiseaseLevel() {
         diseaseLevel = 1;
     }
@@ -218,6 +227,20 @@ public class Gardener extends GameObject implements Movable, PickupVisitor, Walk
             }
         }
     }
+    public boolean checkVictory(Gardener gardener) {
+        for (GameObject obj : game.world().getGrid().values()) {
+            if (obj instanceof Decor) {
+                if (obj instanceof Hedgehog) {
+                    if (obj.getPosition().equals(gardener.getPosition())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+
 }
 
 

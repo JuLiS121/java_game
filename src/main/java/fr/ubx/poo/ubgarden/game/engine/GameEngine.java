@@ -7,6 +7,7 @@ package fr.ubx.poo.ubgarden.game.engine;
 import fr.ubx.poo.ubgarden.game.Direction;
 import fr.ubx.poo.ubgarden.game.Game;
 import fr.ubx.poo.ubgarden.game.Position;
+import fr.ubx.poo.ubgarden.game.go.GameObject;
 import fr.ubx.poo.ubgarden.game.go.bonus.Bonus;
 import fr.ubx.poo.ubgarden.game.go.bonus.Carots;
 import fr.ubx.poo.ubgarden.game.go.bonus.Insecticide;
@@ -162,6 +163,7 @@ public final class GameEngine {
                 if (gardener.getInsecticideCount() > 0) {
                     gardener.useInsecticide();
                     iterator.remove();
+                    wasp.remove();
                     System.out.println("Guêpe tuée avec l'insecticide !");
                 } else {
                     wasp.sting(gardener);
@@ -182,10 +184,12 @@ public final class GameEngine {
                 if (gardener.getInsecticideCount() > 0) {
                     gardener.useInsecticide();
                     hornet.addInsecticideDamage(1);
-
+                    hornet.sting(gardener);
                     if (hornet.getInsecticideDamage() >= 2) {
                         hornetIterator.remove();
+                        hornet.remove();
                     }
+                    break;
                 }
             }
         }
@@ -252,17 +256,20 @@ public final class GameEngine {
             hornet.update(now);
         }
 
-        // Vérifier si le jardinier a perdu
-        if (gardener.getEnergy() < 0) {
+        if (gardener.getEnergy() <= 0) {
             gameLoop.stop();
             showMessage("Perdu!", Color.RED);
+        }
+        if (gardener.checkVictory(gardener)) {
+            gameLoop.stop();
+            showMessage("Gagné !", Color.GREEN);
         }
     }
     private void createNewWasp() {
         Position fixedPosition = new Position(1, 9, 5);
 
         Wasp newWasp = new Wasp(game, fixedPosition);
-        game.addWasp(newWasp);  // Ajoute la guêpe au jeu
+        game.addWasp(newWasp);
         wasps.add(newWasp);
 
         newWasp.setModified(true);
@@ -270,7 +277,6 @@ public final class GameEngine {
         SpriteWasp spriteWasp = new SpriteWasp(layer, newWasp);
         sprites.add(spriteWasp);
 
-        // Créer un insecticide à une position aléatoire
         Position randomBombPosition = getRandomEmptyPosition();
         if (randomBombPosition != null) {
             Grass grass = new Grass(randomBombPosition);
@@ -288,7 +294,7 @@ public final class GameEngine {
         Position fixedPosition = new Position(1, 5, 5);
 
         Hornet newHornet = new Hornet(game, fixedPosition);
-        game.addHornet(newHornet);  // Ajoute la guêpe au jeu
+        game.addHornet(newHornet);
         hornets.add(newHornet);
 
         newHornet.setModified(true);
@@ -296,7 +302,6 @@ public final class GameEngine {
         SpriteHornet spriteHornet = new SpriteHornet(layer, newHornet);
         sprites.add(spriteHornet);
 
-        // Créer un insecticide à une position aléatoire
         Position randomBombPosition = getRandomEmptyPosition();
         if (randomBombPosition != null) {
             Grass grass = new Grass(randomBombPosition);
@@ -362,10 +367,8 @@ public final class GameEngine {
         if (gardener.getInsecticideCount() > 0) {
             Position gardenerPosition = gardener.getPosition();
 
-            // Débogage : affiche la position du jardinier
             System.out.println("Position du jardinier : " + gardenerPosition);
 
-            // Vérifie chaque guêpe dans la liste des guêpes
             for (Wasp wasp : game.getWasps()) {
 
                 if (wasp.getPosition().equals(gardenerPosition)) {
@@ -382,4 +385,15 @@ public final class GameEngine {
             System.out.println("oki!");
         }
     }
+
+    private boolean allCarrotsCollected() {
+        for (GameObject obj : game.world().getGrid().values()) {
+            if (obj instanceof Carots) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
 }

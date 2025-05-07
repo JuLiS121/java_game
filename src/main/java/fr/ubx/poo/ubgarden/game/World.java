@@ -15,7 +15,10 @@ public class World {
     private int currentLevel = 1;
 
     public World(int levels) {
+
         if (levels < 1) throw new IllegalArgumentException("Levels must be greater than 1");
+
+
     }
 
 

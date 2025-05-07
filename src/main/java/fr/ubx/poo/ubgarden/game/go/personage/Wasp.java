@@ -96,17 +96,14 @@ public class Wasp extends GameObject implements Movable, PickupVisitor, WalkVisi
             lastMoveTime = now;
             moveRandomly();
 
-            // Collision avec le jardinier
             if (this.getPosition().equals(game.getGardener().getPosition())) {
                 game.getGardener().hurt(20);
 
                 if (game.getGardener().getCurrentEnergy() <= 0) {
                     game.setGameOver(true);
-                    System.out.println("Game over ! Le jardinier n'a plus d'énergie.");
                 }
 
                 game.removeWasp(this);
-                System.out.println("Guêpe morte après piqûre !");
             }
         }
     }
@@ -139,11 +136,9 @@ public class Wasp extends GameObject implements Movable, PickupVisitor, WalkVisi
         gardener.hurt(20);
 
         if (gardener.getEnergy() <= 0) {
-            System.out.println("Le jardinier n'a plus d'énergie. Partie perdue !");
             game.setGameOver(true);
         }
 
-        System.out.println("Guêpe morte après piqûre 2!");
     }
 }
 

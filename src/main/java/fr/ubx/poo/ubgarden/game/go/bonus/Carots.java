@@ -13,10 +13,9 @@ public class Carots extends Bonus {
     @Override
     public void pickUpBy(Gardener gardener) {
         gardener.setCarotsCount(1); // Add 1 to the number of collected carrots
-        gardener.getGame().getCurrentLevel().carrotCollected(); // Decrement remaining carrots in the level
-        remove(); // Remove the carrot from the map
+        gardener.getGame().getCurrentLevel().carrotCollected();
+        remove();
 
-        // If there are no more carrots left, open the door
         if (!gardener.getCarotsLeft()) {
             Position doorPos = gardener.getGame().getCurrentLevel().getNextLevelDoorPosition();
             if (doorPos != null) {

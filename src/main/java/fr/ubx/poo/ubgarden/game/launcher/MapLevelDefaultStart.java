@@ -26,16 +26,5 @@ public class MapLevelDefaultStart extends MapLevel {
                 set(i, j, level1[j][i]);
     }
 
-    public void openDoor() {
-        // Parcours toute la grille pour trouver la porte fermée
-        for (int i = 0; i < width(); i++) {
-            for (int j = 0; j < height(); j++) {
-                if (get(i, j) == MapEntity.DoorNextClosed) {
-                    set(i, j, MapEntity.DoorNextOpened);
-                    System.out.println("La porte s'est ouverte !");
-                    return; // Dès qu'on trouve la porte, on s'arrête
-                }
-            }
-        }
-    }
+
 }
