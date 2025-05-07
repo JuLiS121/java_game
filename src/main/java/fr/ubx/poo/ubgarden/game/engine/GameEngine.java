@@ -186,7 +186,7 @@ public final class GameEngine {
                     if (hornet.getInsecticideDamage() >= 2) {
                         hornetIterator.remove();
                     }
-                } 
+                }
             }
         }
 
